@@ -1,0 +1,18 @@
+{
+  "name": "shokugyo-print",
+  "version": "1.0.0",
+  "private": true,
+  "author": "落合聡一",
+  "license": "MIT",
+  "description": "職業プリントをつくる 1 ファイルの Web アプリ(特別支援学校 高等部「職業」1段階・2段階)",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "annotate": "node tools/rika/annotate.js",
+    "test": "npm run build && node tools/rika/check.js build/test.html 150 && node tools/test/generators.js build/test.html all 60",
+    "test:layout": "npm run build && node tools/test/layout.js docs/index.html"
+  },
+  "devDependencies": {
+    "kuromoji": "^0.1.2",
+    "playwright": "^1.47.0"
+  }
+}
