@@ -15,6 +15,7 @@
   - 段階2は 部品に `st: 2` をわたす(表・計算の問題だけ。ことばの問題は同じ)
 - 表・計算(`v1keisan.js`):`RK.figs` と `RK.table`、`RK.calc`。表は `{ type: "multi", items: [表, 表] }` で2つならべられる
 - ことば(`v2kotoba.js`):`RK.bank`。書き方は `content/r0lib.js` のはじめ。★1(えらぶ・○×)を1つの部品に4つ以上入れる(少ないと check.js が「種類が少ない」と出す)
+- SNS(`v3sns.js`):投稿の図 `{ type: "sns", user, time, lines: [{ no, text, photo }] }` と理由のリスト `{ type: "list", items }`(`tools/voc/patch_sns.py` で template に足した)。正規表現に漢字を書くと annotate.js がふりがなをつけてこわれるので `\u5199` のように書く
 - 漢字:高等部は styleGrade 7(中学以上の漢字も使う)。ふりがなは はじめからつく。「小学校で習う漢字だけにする」で小6までの漢字にしぼれる
 - template の職業用の変更は `tools/voc/patch_template.py` にまとめてある(タブは 段階べつ・内容べつ の2つ、種類の名前は 計算問題・表・資料、教科のボタンに「職業」)
 - ロゴ(`assets/ui/logo.webp`)は社会のロゴの絵に「職業プリント」の字を入れたもの。キャラクターは社会のもの(まだ職業用はない)

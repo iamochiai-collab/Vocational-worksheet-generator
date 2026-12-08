@@ -868,6 +868,16 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
 .hd-aim { margin: 1.2mm 0 0; padding: 0.6mm 2.4mm; border: 0.3mm solid #b9a6d6; border-radius: 1.6mm; background: #f6f1fb; font-size: 3.4mm; line-height: 1.45; color: #3b2a55; }
 .uaim { font-size: 12px; line-height: 1.45; color: #5b4a78; margin: 2px 0 6px; padding-right: 72px; }
 .hd-aim b { color: #7A4EA8; margin-right: 1.2mm; }
+.snspost { width: 150mm; max-width: 100%; border: 0.5mm solid #8a9bb3; border-radius: 4mm; background: #fff; padding: 3mm 4mm 2.4mm; box-shadow: 0 0.8mm 0 #d7dde6; }
+.sns-hd { display: flex; align-items: center; gap: 2.4mm; font-size: 4mm; border-bottom: 0.3mm solid #dfe4eb; padding-bottom: 2mm; margin-bottom: 1.6mm; }
+.sns-av { width: 8mm; height: 8mm; border-radius: 50%; background: #cfe3f7; color: #2a5d8f; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 4mm; }
+.sns-time { margin-left: auto; color: #667; font-size: 3.4mm; }
+.sns-body { list-style: none; margin: 0; padding: 0; }
+.sns-body li { display: flex; gap: 2mm; font-size: 4.4mm; line-height: 1.75; padding: 0.6mm 0; }
+.sns-no { flex: none; font-weight: 700; color: #2a5d8f; }
+.sns-photo { display: block; margin: 1mm 0 0.4mm; padding: 2mm 3mm; border: 0.3mm dashed #8a9bb3; border-radius: 2mm; background: #f2f5f9; font-size: 3.8mm; line-height: 1.5; }
+.sns-ft { border-top: 0.3mm solid #dfe4eb; margin-top: 1.4mm; padding-top: 1.4mm; color: #667; font-size: 3.4mm; }
+.figlist { border: 0.4mm solid var(--ink); border-radius: 2mm; padding: 2mm 4mm; font-size: 4mm; line-height: 1.7; }
 </style>
 </head>
 <body data-view="home">
@@ -34699,6 +34709,11 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
     if (fig.type === "circles") return `<div class="figure">${svgCircles(fig, (fig.dims || []).map((d) => esc2(renderText(d.text, policy))))}</div>`;
     if (fig.type === "intLine") return `<div class="figure">${svgIntLine({ ...fig, labels: fig.labels.map((l) => ({ at: l.at, text: esc2(renderText(l.text, policy)) })) })}</div>`;
     if (fig.type === "bar3") return `<div class="figure">${svgBar3(fig, (fig.labels || []).map((l) => esc2(renderText(l, policy))), esc2(renderText(fig.unit || "", policy)))}</div>`;
+    if (fig.type === "sns") {
+      const line = (x) => `<li><span class="sns-no">${esc2(x.no)}</span><span class="sns-tx">${t(x.text, policy)}${x.photo ? `<span class="sns-photo">${t("{写真|しゃしん}", policy)}:${t(x.photo, policy)}</span>` : ""}</span></li>`;
+      return `<div class="figure"><div class="snspost"><div class="sns-hd"><span class="sns-av">${esc2(fig.user.slice(0, 1))}</span><b>${t(fig.user, policy)}</b><span class="sns-time">${t(fig.time || "", policy)}</span></div><ol class="sns-body">${fig.lines.map(line).join("")}</ol><div class="sns-ft">♡ ${t("いいね", policy)} ${fig.likes || 0}　💬 ${t("コメント", policy)} ${fig.comments || 0}</div></div></div>`;
+    }
+    if (fig.type === "list") return `<div class="figure"><div class="figlist">${fig.items.map((w2) => `<div>${t(w2, policy)}</div>`).join("")}</div></div>`;
     if (fig.type === "words") return `<div class="figure"><div class="wordbox">${fig.words.map((w2) => `<span>${t(w2, policy)}</span>`).join("")}</div></div>`;
     if (fig.type === "tapeMeasure") return `<div class="figure">${svgTapeMeasure(fig)}</div>`;
     if (fig.type === "route") return `<div class="figure">${svgRoute(fig, fig.nodes.map((n) => esc2(renderText(n.label, policy))), fig.edges.map((e) => esc2(renderText(e.text, policy))))}</div>`;
@@ -41095,6 +41110,7 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
   // ===== あたらしく なったこと(ホームの上)。あたらしい ものを 上に 足していく。ボタンで その プリントへ とぶ =====
   // { d:日づけ, t:文, g:学年/段階, unit, sub:小単元(0=単元のまま), kind, opts:{設定}, domain:分野べつを ひらく }
   var CHANGES = [
+    { d: "26/12/08", t: "情報機器と情報モラルに「SNSの投稿を見直す」(まちがった投稿の下書きから、のせてはいけない文と理由を見つける)と「SNSにのせてよいかチェック」を追加", g: 26, unit: "s26-11", sub: 3, kind: "figure" },
     { d: "26/12/08", t: "職業プリント 第1版(高等部 1段階・2段階:タイムカード・給料・在庫・伝票・検品・報連相 など)", g: 26, unit: "s26-05", sub: 1, kind: "figure" }
   ].slice(0, 10);
   function renderNews() {
