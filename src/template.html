@@ -878,6 +878,23 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
 .sns-photo { display: block; margin: 1mm 0 0.4mm; padding: 2mm 3mm; border: 0.3mm dashed #8a9bb3; border-radius: 2mm; background: #f2f5f9; font-size: 3.8mm; line-height: 1.5; }
 .sns-ft { border-top: 0.3mm solid #dfe4eb; margin-top: 1.4mm; padding-top: 1.4mm; color: #667; font-size: 3.4mm; }
 .figlist { border: 0.4mm solid var(--ink); border-radius: 2mm; padding: 2mm 4mm; font-size: 4mm; line-height: 1.7; }
+.rcpt { width: 78mm; background: #fff; border: 0.3mm solid #999; padding: 4mm 5mm; font-size: 3.8mm; line-height: 1.5; box-shadow: 0.8mm 0.8mm 0 #ddd; }
+.rc-shop { text-align: center; font-weight: 700; font-size: 4.8mm; }
+.rc-date { text-align: center; color: #555; font-size: 3.3mm; }
+.rc-ttl { text-align: center; margin: 1.4mm 0; border-top: 0.3mm dashed #999; border-bottom: 0.3mm dashed #999; padding: 0.6mm 0; font-size: 3.4mm; }
+.rcpt table { width: 100%; border-collapse: collapse; }
+.rcpt td { padding: 0.5mm 0; vertical-align: top; }
+.rc-r { text-align: right; white-space: nowrap; }
+.rc-sub { font-size: 3.2mm; color: #555; padding-left: 3mm; }
+.rc-sum, .rc-pay { display: flex; justify-content: space-between; }
+.rc-sum { border-top: 0.4mm solid #333; margin-top: 1.2mm; padding-top: 1mm; font-weight: 700; font-size: 4.4mm; }
+.rc-note { margin-top: 1.2mm; font-size: 3.2mm; color: #555; }
+.lbls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; width: 100%; }
+.lbl { border: 0.5mm solid #333; border-radius: 1.6mm; padding: 1.4mm 2mm 1.6mm; background: #fff; }
+.lbl-no { font-weight: 700; font-size: 4.4mm; color: #7A4EA8; }
+.lbl table { border-collapse: collapse; width: 100%; font-size: 3.6mm; line-height: 1.5; }
+.lbl th { text-align: left; font-weight: 400; color: #555; white-space: nowrap; padding-right: 1.6mm; }
+.lbl td { font-weight: 700; }
 </style>
 </head>
 <body data-view="home">
@@ -34709,6 +34726,12 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
     if (fig.type === "circles") return `<div class="figure">${svgCircles(fig, (fig.dims || []).map((d) => esc2(renderText(d.text, policy))))}</div>`;
     if (fig.type === "intLine") return `<div class="figure">${svgIntLine({ ...fig, labels: fig.labels.map((l) => ({ at: l.at, text: esc2(renderText(l.text, policy)) })) })}</div>`;
     if (fig.type === "bar3") return `<div class="figure">${svgBar3(fig, (fig.labels || []).map((l) => esc2(renderText(l, policy))), esc2(renderText(fig.unit || "", policy)))}</div>`;
+    if (fig.type === "receipt") {
+      const yen3 = (n2) => (n2 == null ? "?" : "¥" + Number(n2).toLocaleString("ja-JP"));
+      const rows2 = fig.items.map((it) => `<tr><td>${t(it.name, policy)}${it.qty > 1 ? `<div class="rc-sub">${it.qty}${t("{個|こ}", policy)} × ${yen3(it.price)}</div>` : ""}${it.off ? `<div class="rc-sub">${t("{値引|ねび}き", policy)} −${yen3(it.off)}</div>` : ""}</td><td class="rc-r">${yen3(it.price * (it.qty || 1) - (it.off || 0))}</td></tr>`).join("");
+      return `<div class="figure"><div class="rcpt"><div class="rc-shop">${t(fig.shop, policy)}</div><div class="rc-date">${t(fig.date, policy)}</div><div class="rc-ttl">${t("{領収書|りょうしゅうしょ}(レシート)", policy)}</div><table>${rows2}</table><div class="rc-sum"><span>${t("{合計|ごうけい}", policy)}</span><span>${fig.hideTotal ? "?" : yen3(fig.total)}</span></div>${fig.paid ? `<div class="rc-pay"><span>${t("お{預|あず}かり", policy)}</span><span>${yen3(fig.paid)}</span></div><div class="rc-pay"><span>${t("おつり", policy)}</span><span>?</span></div>` : ""}${fig.note ? `<div class="rc-note">${t(fig.note, policy)}</div>` : ""}</div></div>`;
+    }
+    if (fig.type === "labels") return `<div class="figure"><div class="lbls">${fig.items.map((it) => `<div class="lbl"><div class="lbl-no">${esc2(it.no)}</div><table>${it.rows.map(([k2, v2]) => `<tr><th>${t(k2, policy)}</th><td>${t(v2, policy)}</td></tr>`).join("")}</table></div>`).join("")}</div></div>`;
     if (fig.type === "sns") {
       const line = (x) => `<li><span class="sns-no">${esc2(x.no)}</span><span class="sns-tx">${t(x.text, policy)}${x.photo ? `<span class="sns-photo">${t("{写真|しゃしん}", policy)}:${t(x.photo, policy)}</span>` : ""}</span></li>`;
       return `<div class="figure"><div class="snspost"><div class="sns-hd"><span class="sns-av">${esc2(fig.user.slice(0, 1))}</span><b>${t(fig.user, policy)}</b><span class="sns-time">${t(fig.time || "", policy)}</span></div><ol class="sns-body">${fig.lines.map(line).join("")}</ol><div class="sns-ft">♡ ${t("いいね", policy)} ${fig.likes || 0}　💬 ${t("コメント", policy)} ${fig.comments || 0}</div></div></div>`;
@@ -41110,8 +41133,9 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
   // ===== あたらしく なったこと(ホームの上)。あたらしい ものを 上に 足していく。ボタンで その プリントへ とぶ =====
   // { d:日づけ, t:文, g:学年/段階, unit, sub:小単元(0=単元のまま), kind, opts:{設定}, domain:分野べつを ひらく }
   var CHANGES = [
+    { d: "26/12/08", t: "本物に近い場面の問題を追加:作業の数・計量・照合(袋づめ・計量記録表・ラベルの照合)、給料のやりくり(やりくり表・レシート・定期券)", g: 26, unit: "s26-10", sub: 2, kind: "figure" },
     { d: "26/12/08", t: "職業プリントのキャラクター(ヘルメットとエプロンの子)と、内容べつのアイコンを入れました", g: 26, unit: "s26-01", sub: 1, kind: "word" },
-    { d: "26/12/08", t: "情報機器と情報モラルに「SNSの投稿を見直す」(まちがった投稿の下書きから、のせてはいけない文と理由を見つける)と「SNSにのせてよいかチェック」を追加", g: 26, unit: "s26-11", sub: 3, kind: "figure" },
+    { d: "26/12/08", t: "情報機器と情報モラルに「SNSの投稿を見直す」(まちがった投稿の下書きから、のせてはいけない文と理由を見つける)と「SNSにのせてよいかチェック」を追加", g: 26, unit: "s26-13", sub: 3, kind: "figure" },
     { d: "26/12/08", t: "職業プリント 第1版(高等部 1段階・2段階:タイムカード・給料・在庫・伝票・検品・報連相 など)", g: 26, unit: "s26-05", sub: 1, kind: "figure" }
   ].slice(0, 10);
   function renderNews() {

@@ -24,7 +24,7 @@ if 'fig.type === "sns"' not in s:
 </style>''', 1)
     p.write_text(s, encoding='utf-8')
     s = p.read_text(encoding='utf-8')
-    s = s.replace('  var CHANGES = [\n', '  var CHANGES = [\n' + '    { d: "26/12/08", t: "情報機器と情報モラルに「SNSの投稿を見直す」(まちがった投稿の下書きから、のせてはいけない文と理由を見つける)と「SNSにのせてよいかチェック」を追加", g: 26, unit: "s26-11", sub: 3, kind: "figure" },\n', 1)
+    s = s.replace('  var CHANGES = [\n', '  var CHANGES = [\n' + '    { d: "26/12/08", t: "情報機器と情報モラルに「SNSの投稿を見直す」(まちがった投稿の下書きから、のせてはいけない文と理由を見つける)と「SNSにのせてよいかチェック」を追加", g: 26, unit: "s26-13", sub: 3, kind: "figure" },\n', 1)
     p.write_text(s, encoding='utf-8')
 print('ok')
 

@@ -6,7 +6,7 @@ const { chromium } = require((() => { try { return require.resolve('playwright')
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1200, height: 1000 } });
   const sig = () => pg.evaluate(() => [...document.querySelectorAll('#preview article.sheet')].map(a => [...a.querySelectorAll('.body > .block')].map(x => x.dataset.sec + ':' + x.querySelectorAll('li.item').length).join(',') + '|' + [...a.querySelectorAll('.figure')].map(f => f.style.zoom || '1').join(',')).join(' / '));
   let bad = 0, n = 0;
-  for (const [g, unit, kind] of [[26, 's26-05', 'figure'], [26, 's26-06', 'drill'], [26, 's26-01', 'word'], [26, 's26-08', 'test'], [26, 's26-03', 'practice'], [27, 's27-06', 'figure'], [27, 's27-03', 'test'], [27, 's27-08', 'figure'], [27, 's27-10', 'word']]) {
+  for (const [g, unit, kind] of [[26, 's26-05', 'figure'], [26, 's26-06', 'drill'], [26, 's26-01', 'word'], [26, 's26-08', 'test'], [26, 's26-03', 'practice'], [27, 's27-06', 'figure'], [27, 's27-03', 'test'], [27, 's27-08', 'figure'], [27, 's27-12', 'word'], [26, 's26-10', 'figure'], [27, 's27-10', 'figure'], [26, 's26-11', 'test']]) {
     await pg.goto('file://' + require('path').resolve(file)); await pg.waitForTimeout(300);
     await pg.evaluate((g) => { localStorage.clear(); }, g);
     await pg.evaluate(([g, unit, kind]) => {
