@@ -27,3 +27,10 @@ if 'fig.type === "sns"' not in s:
     s = s.replace('  var CHANGES = [\n', '  var CHANGES = [\n' + '    { d: "26/12/08", t: "情報機器と情報モラルに「SNSの投稿を見直す」(まちがった投稿の下書きから、のせてはいけない文と理由を見つける)と「SNSにのせてよいかチェック」を追加", g: 26, unit: "s26-11", sub: 3, kind: "figure" },\n', 1)
     p.write_text(s, encoding='utf-8')
 print('ok')
+
+# ===== 5回目:内容べつのアイコン(職業のキャラクター・アイコンは assets/chara・assets/ui に入れた) =====
+s = p.read_text(encoding='utf-8')
+if '"{{UI:dm_kinro}}"' not in s:
+    s = s.replace('  var DOMAIN_ICON = {};', '  var DOMAIN_ICON = { "勤労の意義": "{{UI:dm_kinro}}", "職業": "{{UI:dm_shokugyo}}", "情報機器の活用": "{{UI:dm_joho}}", "産業現場等における実習": "{{UI:dm_jisshu}}" };')
+    s = s.replace('  var CHANGES = [\n', '  var CHANGES = [\n' + '    { d: "26/12/08", t: "職業プリントのキャラクター(ヘルメットとエプロンの子)と、内容べつのアイコンを入れました", g: 26, unit: "s26-01", sub: 1, kind: "word" },\n', 1)
+    p.write_text(s, encoding='utf-8')

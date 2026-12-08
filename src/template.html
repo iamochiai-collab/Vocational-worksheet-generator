@@ -41110,6 +41110,7 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
   // ===== あたらしく なったこと(ホームの上)。あたらしい ものを 上に 足していく。ボタンで その プリントへ とぶ =====
   // { d:日づけ, t:文, g:学年/段階, unit, sub:小単元(0=単元のまま), kind, opts:{設定}, domain:分野べつを ひらく }
   var CHANGES = [
+    { d: "26/12/08", t: "職業プリントのキャラクター(ヘルメットとエプロンの子)と、内容べつのアイコンを入れました", g: 26, unit: "s26-01", sub: 1, kind: "word" },
     { d: "26/12/08", t: "情報機器と情報モラルに「SNSの投稿を見直す」(まちがった投稿の下書きから、のせてはいけない文と理由を見つける)と「SNSにのせてよいかチェック」を追加", g: 26, unit: "s26-11", sub: 3, kind: "figure" },
     { d: "26/12/08", t: "職業プリント 第1版(高等部 1段階・2段階:タイムカード・給料・在庫・伝票・検品・報連相 など)", g: 26, unit: "s26-05", sub: 1, kind: "figure" }
   ].slice(0, 10);
@@ -41147,7 +41148,7 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
     { id: "stage", label: "段階べつ", sub: "高等部 1段階・2段階", icon: "{{UI:tab_stage}}" },
     { id: "domain", label: "内容べつ", sub: "学習指導要領の 内容ごとに", icon: "{{UI:tab_domain}}" }
   ];
-  var DOMAIN_ICON = {};
+  var DOMAIN_ICON = { "勤労の意義": "{{UI:dm_kinro}}", "職業": "{{UI:dm_shokugyo}}", "情報機器の活用": "{{UI:dm_joho}}", "産業現場等における実習": "{{UI:dm_jisshu}}" };
   var DSUB_ICON = {};
   var homeTab = () => !isStage(homeGrade) ? "grade" : homeDomain ? "domain" : "stage";
   function goTab(t) {
