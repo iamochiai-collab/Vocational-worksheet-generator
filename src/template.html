@@ -41878,7 +41878,7 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
   var svNum = (x) => /^-?\d+(\.\d+)?$/.test(svNorm(x));
   // 答えの 字を「数」と「ことば」に わける(れい「8じ30ぷん」→ 8・じ・30・ぷん)。式や 分数は あつかわない
   function svTok(x) {
-    const s0 = String(x ?? "").replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/[．]/g, ".").replace(/[\s　]/g, "");
+    const s0 = String(x ?? "").replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/[．]/g, ".").replace(/[\s　]/g, "").replace(/(\d),(?=\d{3}(?!\d))/g, "$1");
     if (!s0 || s0.length > 16 || /[＋+×÷＝=／/()（）:：]/.test(s0) || /,\d/.test(s0)) return null;
     const parts = s0.split(/(\d+(?:\.\d+)?)/).filter((p, i) => p !== "" || i % 2);
     const nums = parts.filter((p) => /^\d/.test(p));
