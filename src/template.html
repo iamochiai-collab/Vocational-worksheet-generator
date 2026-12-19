@@ -801,9 +801,9 @@ table.data.dense th, table.data.dense td { padding: 3pt 4pt; min-width: 26pt; }
 
 .sheet-footer { display: flex; justify-content: space-between; align-items: flex-end; font-size: 8pt; color: #666; margin-top: 4pt; line-height: 1.2; }
 /* 答えの QRコード(右下、番号の 左。算数プリントと 同じ) */
-.sheet.has-qr .sheet-footer { min-height: 13mm; }
+.sheet.has-qr .sheet-footer { min-height: 15mm; }
 .sheet-footer .ft-qr { display: flex; align-items: flex-end; gap: 1mm; margin-left: auto; margin-right: 3mm; }
-.sheet-footer .ft-qr svg { display: block; width: 13mm; height: 13mm; }
+.sheet-footer .ft-qr svg { display: block; width: 15mm; height: 15mm; }
 /* 答えだけ(QRコードから):問題の ページと 作る 画面は 出さない */
 body[data-ans-only] #preview article.sheet:not(.answers) { display: none !important; }
 body[data-ans-only] .panel, body[data-ans-only] .home, body[data-ans-only] .mode-sw, body[data-ans-only] .help, body[data-ans-only] .xsite, body[data-ans-only] .site-footer, body[data-ans-only] .hw-tab, body[data-ans-only] .mv-tab, body[data-ans-only] #btnMini { display: none !important; }
@@ -35764,25 +35764,26 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
   // 答えの ページだけを ひらく アドレス(いまの 設定と 番号。ファイルで ひらいて いる ときは 公開して いる サイト)
   var SITE_URL = "https://iamochiai-collab.github.io/Vocational-worksheet-generator/";
   var withAnsOk = () => !document.body.dataset.ansOnly;
+  // 答えの QRコードは 小さいので、アドレスを みじかく する(g=学年 u=単元 k=種類 l=難易度 c=問題数 s=番号 a=答え など。ひらく ときに もとの 名前に もどす)
   function ansUrl() {
     const base = /^https?:$/.test(location.protocol) && !/claudeusercontent|claude\.ai/.test(location.host) ? location.origin + location.pathname : SITE_URL;
     const p = new URLSearchParams();
-    p.set("grade", el.grade.value);
-    p.set("unit", el.unit.value);
-    if (!el.subWrap.hidden) p.set("sub", el.subunit.value);
-    p.set("kind", el.kind.value);
-    p.set("level", el.level.value);
-    if (!el.fromWrap.hidden) p.set("from", el.from.value);
+    p.set("g", el.grade.value);
+    p.set("u", el.unit.value);
+    if (!el.subWrap.hidden) p.set("b", el.subunit.value);
+    p.set("k", el.kind.value);
+    p.set("l", el.level.value);
+    if (!el.fromWrap.hidden) p.set("fr", el.from.value);
     // 「下が あいたので ふやした」ときは もとの 数(ひらくと おなじように ふやす)
-    p.set("count", el.count.selectedOptions[0]?.dataset.base || el.count.value);
-    if (el.excludeCurrent.checked) p.set("excludeCurrent", "1");
-    if (el.furigana.checked) p.set("furigana", "1");
-    if (el.hints.checked) p.set("hints", "1");
-    if (el.trace.checked) p.set("trace", "1");
-    if (!el.autoFit.checked) p.set("autoFit", "0");
-    p.set("ansStyle", el.ansStyle.value);
-    p.set("seed", el.seed.value);
-    p.set("ans", "1");
+    p.set("c", el.count.selectedOptions[0]?.dataset.base || el.count.value);
+    if (el.excludeCurrent.checked) p.set("x", "1");
+    if (el.furigana.checked) p.set("f", "1");
+    if (el.hints.checked) p.set("h", "1");
+    if (el.trace.checked) p.set("t", "1");
+    if (!el.autoFit.checked) p.set("af", "0");
+    if (el.ansStyle.value !== "key") p.set("as", el.ansStyle.value);
+    p.set("s", el.seed.value);
+    p.set("a", "1");
     return `${base}?${p}`;
   }
   // src/core/qr.js(2026/12/19:答えの ページを ひらく QRコード。OpenCV で 読めるのを たしかめた)
@@ -35980,7 +35981,7 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
         // 答えの QRコード(問題の ページだけ)
         const qr = p.querySelector(".ft-qr");
         if (qr && !isAns && qr.dataset.url) {
-          try { qr.innerHTML = QR.svg(qr.dataset.url, 13); } catch { qr.remove(); }
+          try { qr.innerHTML = QR.svg(qr.dataset.url, 15); } catch { qr.remove(); }
         } else if (qr) qr.remove();
         setSheetNo(p, isAns && !first.classList.contains("filled") ? null : i + 1);
       });
@@ -41485,6 +41486,11 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
   $("coverage").innerHTML = coverageSummary(GRADES, EXCLUDE).map((c) => `<li>${coverageLabel(c)}</li>`).join("");
   refreshGrades();
   var q = new URLSearchParams(location.search);
+  // 答えの QRコードの みじかい アドレスを もとの 名前に もどす
+  {
+    const SHORT = { g: "grade", u: "unit", b: "sub", k: "kind", l: "level", fr: "from", c: "count", x: "excludeCurrent", f: "furigana", h: "hints", t: "trace", af: "autoFit", as: "ansStyle", s: "seed", a: "ans" };
+    for (const [k, v] of Object.entries(SHORT)) if (q.has(k) && !q.has(v)) q.set(v, q.get(k));
+  }
   if (q.get("grade")) {
     el.grade.value = q.get("grade");
     refreshUnits();
