@@ -37148,7 +37148,8 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
     p.set("kind", el.kind.value);
     p.set("level", el.level.value);
     if (!el.fromWrap.hidden) p.set("from", el.from.value);
-    p.set("count", el.count.value);
+    // 「下が あいたので ふやした」ときは もとの 数(ひらくと おなじように ふやす)
+    p.set("count", el.count.selectedOptions[0]?.dataset.base || el.count.value);
     if (el.excludeCurrent.checked) p.set("excludeCurrent", "1");
     if (el.furigana.checked) p.set("furigana", "1");
     if (el.hints.checked) p.set("hints", "1");
@@ -43914,22 +43915,27 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
     location.hash = "menu";
   });
   window.addEventListener("hashchange", () => showView(location.hash === "#print" ? "print" : "home"));
-  // QRコードから(&ans=1):答えの ページだけを 出す
-  if (q.get("unit") && q.get("ans") === "1") {
+  // QRコードから(&ans=1):答えの ページだけを 出す。
+  // ページ分けは 見えて いる ときに はかるので、作った あとで 問題の ページを かくす(QRコードの 場所も もとの プリントと おなじに)
+  var ansOnlyOpen = !!q.get("unit") && q.get("ans") === "1";
+  if (ansOnlyOpen) {
     el.withAnswers.checked = true;
+    el.ansQr.checked = true;
     if (q.get("autoFit") === "0") el.autoFit.checked = false;
-    document.body.dataset.ansOnly = "1";
-    const bar = document.createElement("div");
-    bar.className = "ans-only-bar";
-    bar.innerHTML = `<span class="aob-t">こたえ</span><span class="aob-no">${esc2(q.get("seed") || "")}</span><button type="button" class="aob-print">PDFに する・いんさつ</button>`;
-    bar.querySelector(".aob-print").addEventListener("click", () => { try { window.print(); } catch {} });
-    el.preview.before(bar);
   }
   renderHome();
   if (q.get("unit")) {
     // 先に画面を出してから作る(かくれたままだと、ページ分けの大きさがはかれない)
     showView("print");
     render();
+    if (ansOnlyOpen) {
+      document.body.dataset.ansOnly = "1";
+      const bar = document.createElement("div");
+      bar.className = "ans-only-bar";
+      bar.innerHTML = `<span class="aob-t">こたえ</span><span class="aob-no">${esc2(q.get("seed") || "")}</span><button type="button" class="aob-print">PDFに する・いんさつ</button>`;
+      bar.querySelector(".aob-print").addEventListener("click", () => { try { window.print(); } catch {} });
+      el.preview.before(bar);
+    }
   } else {
     if (location.hash === "#print") {
       try { history.replaceState(null, "", location.pathname + location.search); } catch {}
