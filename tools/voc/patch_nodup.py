@@ -4,7 +4,7 @@
 #  2)「下が あいたら ふやす」は、あたらしい 問題が ふえなく なったら 止める
 #  3) 同じ 絵が となりに つづくときは、はじめの 1つだけ
 #  5) 数が へった ときは、すこし へらして 1まいに おさまるなら そうする
-#  4) プリントの 下(左)に 学部と 教科(れい:高等部 職業)。段階(1段階・2段階)は 書かない
+#  4) (左下の 学年と 教科は、ユーザーの ねがいで 12/20 に とりやめた)
 # 算数の template を 入れなおしたら もう一度 あてる:  python3 tools/<教科>/patch_nodup.py
 import pathlib, sys
 p = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'src/template.html')
@@ -53,13 +53,6 @@ R('''    if (kind === "yoji") sections.sort((a, b) => (b.problems[0]?.example ? 
       }
     }
     let no2 = 0;''')
-R('''      totalPoints: kind === "test" ? total : null,
-      problemCount: sections.reduce((a, s) => a + s.problems.length, 0)
-    };''', '''      totalPoints: kind === "test" ? total : null,
-      // プリントの 下に 書く 学部と 教科(段階は 書かない)
-      subLabel: gradeData.stage ? (gradeData.part ? `${gradeData.part} 職業` : "職業") : String(gradeData.note || "").replace(/\\{([^{}|]+)\\|[^{}]*\\}/g, "$1"),
-      problemCount: sections.reduce((a, s) => a + s.problems.length, 0)
-    };''')
 # 下が あいたら ふやす:問題が ふえなく なったら 止める(2か所)
 R('''          try {
             sh = buildSheet({ ...spec, count: c });
@@ -87,9 +80,6 @@ R('''        sh = buildSheet({ ...spec, count: c });
       }
       if ((sh.problemCount || 0) <= (sheet.problemCount || 0)) break;
       const r = m(sh);''')
-R('''    const footer = `<footer class="sheet-footer">''', '''    const footer = `<footer class="sheet-footer">${sheet.subLabel ? `<span class="ft-sub">${esc2(sheet.subLabel)}</span>` : ""}''')
-R('''.sheet-footer .ft-qr {''', '''.sheet-footer .ft-sub { color: #888; letter-spacing: 0.5pt; margin-right: 3mm; }
-.sheet-footer .ft-qr {''')
 # 5) ちがう 問題が なくなって 数が へったとき、1〜3問 へらすと ページが へるなら へらす(まばらな 2まいより 1まいに)
 R('''        let cur = m(sheet);
         const step = spec.kind === "drill" ? 2 : 1;

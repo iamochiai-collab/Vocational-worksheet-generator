@@ -802,7 +802,6 @@ table.data.dense th, table.data.dense td { padding: 3pt 4pt; min-width: 26pt; }
 .sheet-footer { display: flex; justify-content: space-between; align-items: flex-end; font-size: 8pt; color: #666; margin-top: 4pt; line-height: 1.2; }
 /* 答えの QRコード(右下、番号の 左。算数プリントと 同じ) */
 .sheet.has-qr .sheet-footer { min-height: 15mm; }
-.sheet-footer .ft-sub { color: #888; letter-spacing: 0.5pt; margin-right: 3mm; }
 .sheet-footer .ft-qr { display: flex; align-items: flex-end; gap: 1mm; margin-left: auto; margin-right: 3mm; }
 .sheet-footer .ft-qr svg { display: block; width: 15mm; height: 15mm; }
 /* 答えだけ(QRコードから):問題の ページと 作る 画面は 出さない */
@@ -35670,8 +35669,6 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
       answerStyle: kind === "yoji" ? "filled" : null,
       sections,
       totalPoints: kind === "test" ? total : null,
-      // プリントの 下に 書く 学部と 教科(段階は 書かない)
-      subLabel: gradeData.stage ? (gradeData.part ? `${gradeData.part} 職業` : "職業") : String(gradeData.note || "").replace(/\{([^{}|]+)\|[^{}]*\}/g, "$1"),
       problemCount: sections.reduce((a, s) => a + s.problems.length, 0)
     };
   }
@@ -37270,7 +37267,7 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
       const p = s.problems[0];
       return `<div class="ans-block" data-sec="${s.no}"><span class="block-no">${s.no}</span><div class="ans-items"><span class="ans-item">${ans(p.answer.display)}${ansFig(p)}</span></div></div>`;
     }).join("");
-    const footer = `<footer class="sheet-footer">${sheet.subLabel ? `<span class="ft-sub">${esc2(sheet.subLabel)}</span>` : ""}${ansQr ? `<span class="ft-qr" data-url="${esc2(ansQr)}"></span>` : ""}<span class="ft-no" data-seed="No.${sheet.seed}">No.${sheet.seed}</span></footer>`;
+    const footer = `<footer class="sheet-footer">${ansQr ? `<span class="ft-qr" data-url="${esc2(ansQr)}"></span>` : ""}<span class="ft-no" data-seed="No.${sheet.seed}">No.${sheet.seed}</span></footer>`;
     let gc = Number.isInteger(sheet.grade) ? ` grade-${sheet.kind === "yoji" ? 0 : sheet.grade}` : "";
     if (sheet.stage) gc += " stage";
     if (sheet.fill) gc += " fillpage";
@@ -43156,7 +43153,7 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
   // ===== あたらしく なったこと(ホームの上)。あたらしい ものを 上に 足していく。ボタンで その プリントへ とぶ =====
   // { d:日づけ, t:文, g:学年/段階, unit, sub:小単元(0=単元のまま), kind, opts:{設定}, domain:分野べつを ひらく }
   var CHANGES = [
-    { d: "26/12/20", t: "1まいの プリントに 同じ問題が 2回 出ないように しました(単元まとめテストは のぞく)。となりに 同じ絵も 出しません。紙の まわりの 余白を すこし せまく(14mm→11mm)して、左下に「高等部 職業」と 入れました。時給1000円の 給料の 計算は 1〜10時間に ふやしました", tag: "べんり" },
+    { d: "26/12/20", t: "1まいの プリントに 同じ問題が 2回 出ないように しました(単元まとめテストは のぞく)。となりに 同じ絵も 出しません。紙の まわりの 余白を すこし せまく(14mm→11mm)しました。時給1000円の 給料の 計算は 1〜10時間に ふやしました", tag: "べんり" },
     { d: "26/12/19", t: "タブレットで とく:ホームの「タブレットで とく」に すると、単元の ボタンで 画面に 1問ずつ 出て、その場で ○×が つけられます(理科プリントと おなじ)", tag: "べんり" },
     { d: "26/12/19", t: "プリントの 右下に「答えの QRコード」を つけました。スマホで 読むと、その プリントの 答えの ページだけが 出ます(PDFにも できます)。くわしい 設定で つける・つけないを えらべます", tag: "べんり" },
     { d: "26/12/13", t: "右はしに「ご要望」を つけました。こまったこと・ほしい プリントを 制作者に 送れます(いま見ている プリントの 番号・設定も ボタン1つで 入ります)", tag: "ご要望" },
