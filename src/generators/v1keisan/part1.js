@@ -72,7 +72,7 @@ var v1keisan = (() => {
     const S = st(p), lv = p.max || 1;
     const kind = S === 1 ? lv : lv + 1; // 1〜4
     if (kind === 1) {
-      const w = 1000, h = rng.int(2, 8);
+      const w = 1000, h = rng.int(1, 10); // 10とおり(1まいに 同じ問題を 出さないので)
       return { text: `{時給|じきゅう}${yen(w)}で、${h}{時間|じかん}{働|はたら}きました。{給料|きゅうりょう}はいくらですか。`, a: yen(w * h), key: `a${h}` };
     }
     if (kind === 2) {

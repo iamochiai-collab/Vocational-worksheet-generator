@@ -30,7 +30,7 @@
   --light: #999;
   --paper-w: 210mm;
   --paper-h: 297mm;
-  --margin: 14mm;
+  --margin: 11mm;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
@@ -802,6 +802,7 @@ table.data.dense th, table.data.dense td { padding: 3pt 4pt; min-width: 26pt; }
 .sheet-footer { display: flex; justify-content: space-between; align-items: flex-end; font-size: 8pt; color: #666; margin-top: 4pt; line-height: 1.2; }
 /* 答えの QRコード(右下、番号の 左。算数プリントと 同じ) */
 .sheet.has-qr .sheet-footer { min-height: 15mm; }
+.sheet-footer .ft-sub { color: #888; letter-spacing: 0.5pt; margin-right: 3mm; }
 .sheet-footer .ft-qr { display: flex; align-items: flex-end; gap: 1mm; margin-left: auto; margin-right: 3mm; }
 .sheet-footer .ft-qr svg { display: block; width: 15mm; height: 15mm; }
 /* 答えだけ(QRコードから):問題の ページと 作る 画面は 出さない */
@@ -34579,7 +34580,7 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
       const S = st(p), lv = p.max || 1;
       const kind = S === 1 ? lv : lv + 1; // 1〜4
       if (kind === 1) {
-        const w = 1000, h = rng.int(2, 8);
+        const w = 1000, h = rng.int(1, 10); // 10とおり(1まいに 同じ問題を 出さないので)
         return { text: `{時給|じきゅう}${yen(w)}で、${h}{時間|じかん}{働|はたら}きました。{給料|きゅうりょう}はいくらですか。`, a: yen(w * h), key: `a${h}` };
       }
       if (kind === 2) {
@@ -35478,6 +35479,8 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
     if (!unitKindsAvailable(unit).includes(kind)) throw new Error(`この単元には「${KINDS9[kind].label}」がありません`);
     const rng = makeRng(seed);
     const used = /* @__PURE__ */ new Set();
+    // 同じ問題かどうかは、もとの問題で みる(「#1」のような くり返しの 番号は 見ない)
+    const baseKey = (k) => String(k).replace(/#\d+$/, "");
     const usedSoft = /* @__PURE__ */ new Set();
     const madeCount = /* @__PURE__ */ new Map();
     const make3 = (topic, n, points) => {
@@ -35494,19 +35497,22 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
         let pr = null;
         for (let t2 = 0; t2 < 120; t2++) {
           const cand = gen2.generate(rng, p, { index: start + i, from });
-          if (used.has(cand.key)) continue;
+          if (used.has(baseKey(cand.key))) continue;
           if (t2 < 60 && cand.softKey && usedSoft.has(`${gen2.id}:${cand.softKey}`)) continue;
           pr = cand;
           break;
         }
         // 小単元だけのプリントは、問題の種類が少ないことがあるので、同じ問題もゆるす(となりどうしはさける)
-        if (!pr && subTopic) for (let t2 = 0; t2 < 40 && !pr; t2++) {
+        // (テストも 点数を そろえるため おなじ)
+        if (!pr && (subTopic || kind === "test")) for (let t2 = 0; t2 < 40 && !pr; t2++) {
           const cand = gen2.generate(rng, p, { index: start + i, from });
           if (t2 < 30 && out.length && out[out.length - 1].key === cand.key) continue;
           pr = cand;
         }
+        // ちがう 問題が もう ないときは、同じ 問題を くり返さずに そこで 止める
+        if (!pr && (out.length || sections.length)) break;
         if (!pr) throw new Error(`「${topic.label}」で重複しない問題がこれ以上作れません。問題数を減らしてください。`);
-        used.add(pr.key);
+        used.add(baseKey(pr.key));
         if (pr.softKey) usedSoft.add(`${gen2.id}:${pr.softKey}`);
         out.push({ ...(p.pics === "on" ? picify(pr, seed) : pr), topic: topic.label, generator: gen2.id, points });
       }
@@ -35584,11 +35590,11 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
             const p = { ...topicParams(tp, level), compact: true, ...(step.only ? { only: step.only } : {}) };
             // index は 0 のまま(同じ問題をくり返さない)
             const cand = gen2.generate(rng, p, { index: step.from === "word" ? 0 : i + t3, from });
-            if (used.has(cand.key)) continue;
+            if (used.has(baseKey(cand.key))) continue;
             pr = { ...cand, topic: tp.label, generator: gen2.id, points: null };
           }
           if (!pr) break;
-          used.add(pr.key);
+          used.add(baseKey(pr.key));
           probs.push(pr);
         }
         if (!probs.length) continue;
@@ -35626,6 +35632,17 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
       addCategory(kind, count, null);
     }
     if (kind === "yoji") sections.sort((a, b) => (b.problems[0]?.example ? 1 : 0) - (a.problems[0]?.example ? 1 : 0));
+    // 問題が 1つも ない まとまりは けす(ちがう 問題が なくなって 止めたとき)
+    for (let i = sections.length - 1; i >= 0; i--) if (!sections[i].problems.length) sections.splice(i, 1);
+    // 同じ 絵が となりに つづくときは、はじめの 1つだけ(絵が ならびすぎないように)
+    {
+      let prevPic = null;
+      for (const s of sections) for (const p of s.problems) {
+        const pk = p.pic ? String(p.pic) : null;
+        if (pk && pk === prevPic) delete p.pic;
+        prevPic = pk;
+      }
+    }
     let no2 = 0;
     for (const s of sections) {
       s.no = ++no2;
@@ -35653,6 +35670,8 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
       answerStyle: kind === "yoji" ? "filled" : null,
       sections,
       totalPoints: kind === "test" ? total : null,
+      // プリントの 下に 書く 学部と 教科(段階は 書かない)
+      subLabel: gradeData.stage ? (gradeData.part ? `${gradeData.part} 職業` : "職業") : String(gradeData.note || "").replace(/\{([^{}|]+)\|[^{}]*\}/g, "$1"),
       problemCount: sections.reduce((a, s) => a + s.problems.length, 0)
     };
   }
@@ -37079,6 +37098,11 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
   // 図の答え(グラフをかく・図のとおり など)は、答えの図があれば文にしなくてよい
   var FIG_ONLY = /^(?:[右下上左]の)?(?:グラフ|図|表)(?:のとおり|のよう)?。?$/;
   function sheetHtml(sheet, { policy, withAnswers, gradeLabel, hints = false, answerMode = "key", trace = false, ansQr = false }) {
+    // 切って つかう カードだけの プリントは、答えの ページと QRコードを つけない
+    if (sheet.sections.length && sheet.sections.every((s) => s.problems.every((p) => p.cards))) {
+      withAnswers = false;
+      ansQr = "";
+    }
     const hintShown = new Set();
     const yoji = sheet.grade === 0 || sheet.kind === "yoji";
     const keyMode = !!withAnswers && answerMode !== "list" && sheet.answerStyle !== "filled" && !yoji;
@@ -37246,7 +37270,7 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
       const p = s.problems[0];
       return `<div class="ans-block" data-sec="${s.no}"><span class="block-no">${s.no}</span><div class="ans-items"><span class="ans-item">${ans(p.answer.display)}${ansFig(p)}</span></div></div>`;
     }).join("");
-    const footer = `<footer class="sheet-footer">${ansQr ? `<span class="ft-qr" data-url="${esc2(ansQr)}"></span>` : ""}<span class="ft-no" data-seed="No.${sheet.seed}">No.${sheet.seed}</span></footer>`;
+    const footer = `<footer class="sheet-footer">${sheet.subLabel ? `<span class="ft-sub">${esc2(sheet.subLabel)}</span>` : ""}${ansQr ? `<span class="ft-qr" data-url="${esc2(ansQr)}"></span>` : ""}<span class="ft-no" data-seed="No.${sheet.seed}">No.${sheet.seed}</span></footer>`;
     let gc = Number.isInteger(sheet.grade) ? ` grade-${sheet.kind === "yoji" ? 0 : sheet.grade}` : "";
     if (sheet.stage) gc += " stage";
     if (sheet.fill) gc += " fillpage";
@@ -42521,6 +42545,23 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
       growHold = true;
       try {
         let cur = m(sheet);
+        // ちがう 問題が なくなって 数が へった ときは、1〜3問 へらして ページが へるなら へらす(まばらな 2まいより 1まいに)
+        if (cur.pages > 1 && (sheet.problemCount || 0) < spec.count) {
+          for (let c = (sheet.problemCount || 0) - 1, t = 0; c >= 1 && t < 3; c--, t++) {
+            let sh;
+            try {
+              sh = buildSheet({ ...spec, count: c });
+            } catch (e) {
+              break;
+            }
+            const r = m(sh);
+            if (r.pages < cur.pages) {
+              sheet = sh;
+              cur = r;
+              break;
+            }
+          }
+        }
         const step = spec.kind === "drill" ? 2 : 1;
         for (let c = spec.count + step, t = 0; cur.fill < 0.85 && t < 10; c += step, t++) {
           let sh;
@@ -42529,6 +42570,7 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
           } catch (e) {
             break;
           }
+          if ((sh.problemCount || 0) <= (sheet.problemCount || 0)) break;
           const r = m(sh);
           if (r.pages !== cur.pages) break;
           sheet = sh;
@@ -42550,6 +42592,7 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
       } catch (e) {
         break;
       }
+      if ((sh.problemCount || 0) <= (sheet.problemCount || 0)) break;
       const r = m(sh);
       if (r.pages > cur.pages + 1) break;
       if (r.fill >= FILL_MIN || r.pages === cur.pages) {
@@ -43113,6 +43156,7 @@ a.xsite-a:focus-visible { outline: 3px solid var(--xc); outline-offset: 2px; }
   // ===== あたらしく なったこと(ホームの上)。あたらしい ものを 上に 足していく。ボタンで その プリントへ とぶ =====
   // { d:日づけ, t:文, g:学年/段階, unit, sub:小単元(0=単元のまま), kind, opts:{設定}, domain:分野べつを ひらく }
   var CHANGES = [
+    { d: "26/12/20", t: "1まいの プリントに 同じ問題が 2回 出ないように しました(単元まとめテストは のぞく)。となりに 同じ絵も 出しません。紙の まわりの 余白を すこし せまく(14mm→11mm)して、左下に「高等部 職業」と 入れました。時給1000円の 給料の 計算は 1〜10時間に ふやしました", tag: "べんり" },
     { d: "26/12/19", t: "タブレットで とく:ホームの「タブレットで とく」に すると、単元の ボタンで 画面に 1問ずつ 出て、その場で ○×が つけられます(理科プリントと おなじ)", tag: "べんり" },
     { d: "26/12/19", t: "プリントの 右下に「答えの QRコード」を つけました。スマホで 読むと、その プリントの 答えの ページだけが 出ます(PDFにも できます)。くわしい 設定で つける・つけないを えらべます", tag: "べんり" },
     { d: "26/12/13", t: "右はしに「ご要望」を つけました。こまったこと・ほしい プリントを 制作者に 送れます(いま見ている プリントの 番号・設定も ボタン1つで 入ります)", tag: "ご要望" },
